@@ -1,0 +1,7 @@
+hidden,optimizer,parameters,train_years,test_years
+8,SGD,1617,8.1,20.8
+32,SGD,6465,7.5,20.8
+128,Adam,25857,3.6,20.9
+128,SGD,25857,6.7,21.0
+32,Adam,6465,6.3,21.1
+8,Adam,1617,12.3,22.4
