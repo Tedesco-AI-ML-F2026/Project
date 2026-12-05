@@ -1,192 +1,1256 @@
-/* Aesthetic Anatomy: styles */
+/* =============================================================================
+   Aesthetic Anatomy: styles (css/style.css)
 
-/* VOICE: deadpan enterprise software, used on the least serious subject possible.
-   IDEA: a graph-database explorer (schema, canvas, inspector, data grid) pointed at internet aesthetics.
-   PICTURE: the node-link map itself: 1,000+ aesthetics as dots and labelled cards, linked like records.
-   COLOUR and TYPE: white workspace, grey chrome, one corporate blue, mint entity headers, lavender index; Roboto + Roboto Mono.
-   LAYOUT: header, tab strip, toolbar + canvas + data grid on the left, accordion inspector on the right. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#15171a);--chrome:light-dark(#f4f5f7,#1c1f23);--stage:light-dark(#fbfbfc,#17191c);
-  --line:light-dark(#dfe2e7,#2f343b);--line2:light-dark(#c9ced6,#3c424a);
-  --ink:light-dark(#272b31,#e7e9ec);--muted:light-dark(#6a717c,#9aa2ad);
-  --blue:light-dark(#1a6fd6,#6aa6ff);--bluebg:light-dark(#e8f1fd,#1b2a40);
-  --mint:light-dark(#d6f5ea,#173a30);--mintb:light-dark(#45b98f,#3fa07d);
-  --cat:light-dark(#fde8ad,#3d3418);--lav:light-dark(#f8f2f9,#1e1a21);--lavcard:light-dark(#ffffff,#26222a);
-  --mag:light-dark(#c2338a,#ff6fc0);--ok:light-dark(#1f9d55,#4fd18a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.mono{font-family:"Roboto Mono",ui-monospace,monospace}
+   The look: deadpan enterprise software (like the Tom Sawyer graph explorer)
+   used on the least serious subject possible, internet aesthetics.
+   White workspace, grey toolbars, one corporate blue, mint headers for
+   "entities", lavender for the index. Fonts: Roboto + Roboto Mono.
 
-.top{display:flex;align-items:center;gap:18px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.06);z-index:3}
-.brand{display:flex;align-items:center;gap:10px;flex:none}
-.brand b{display:block;font-size:17px;line-height:1;letter-spacing:-.2px;color:var(--blue)}
-.brand small{display:block;font-size:8.5px;letter-spacing:3.2px;color:var(--blue);margin-top:3px}
-.ptitle{font-weight:500;font-size:15px}
-.grow{flex:1}
-.dataset{font-weight:500;white-space:nowrap}
-.rnd{width:34px;height:34px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center}
-.rnd svg{width:17px;height:17px}
+   Layout: header → tab strip → [toolbar + canvas + data table] on the left,
+   [accordion inspector] on the right.
 
-.tabs{display:flex;align-items:flex-end;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto}
-.tabs a{display:flex;align-items:center;gap:6px;padding:10px 12px 9px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
-.tabs a[aria-current=page]{color:var(--blue);border-color:var(--blue)}
-.tabs a svg{width:15px;height:15px}
-.status{margin-left:auto;padding:12px 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.status i{width:15px;height:15px;border-radius:50%;background:var(--ok);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:10px}
+   Order of this file:
+     1. colors (CSS variables) + base rules
+     2. header + tabs
+     3. main layout + toolbar + search
+     4. canvas area (stage, tooltip, legend)
+     5. Index A–Z view
+     6. Schema view
+     7. bottom data table
+     8. right-hand inspector (Details, Filters, Style, Analysis, About)
+     9. smaller screens (tablet / phone)
+============================================================================= */
 
-.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
-.work{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
-.toolbar{display:flex;align-items:center;gap:2px;padding:4px 8px;background:var(--chrome);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tb{width:34px;height:32px;border:1px solid transparent;border-radius:4px;background:none;display:grid;place-items:center;color:var(--muted)}
-.tb:hover{background:var(--bg);border-color:var(--line)}
-.tb[aria-pressed=true]{color:var(--blue);background:var(--bluebg)}
-.tb svg{width:17px;height:17px}
-.sep{width:1px;height:20px;background:var(--line2);margin:0 6px}
-.search{position:relative;margin-left:auto;width:min(260px,100%)}
-.search input{width:100%;height:30px;border:1px solid var(--line2);border-radius:15px;padding:0 12px 0 30px;background:var(--bg);font-size:16px}
-@media(min-width:601px){.search input{font-size:13px}}
-.search svg{position:absolute;left:10px;top:8px;width:14px;height:14px;color:var(--muted)}
-.drop{position:absolute;right:0;left:0;top:34px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:20;max-height:300px;overflow:auto}
-.drop button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;min-height:40px}
-.drop button:hover,.drop button.on{background:var(--bluebg)}
 
-.stage{position:relative;flex:1;min-height:340px;background:var(--stage);overflow:hidden}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.stage canvas.drag{cursor:grabbing}
-.view{position:absolute;inset:0;overflow:auto}
-.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,.12);display:none;max-width:240px;z-index:5}
-.tip b{display:block;font-size:13px}
-.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11.5px;max-width:min(320px,calc(100% - 20px));z-index:4}
-.legend summary{cursor:pointer;font-weight:500;list-style:none}
-.legend .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;margin-top:6px}
-.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-.ln{width:18px;height:0;border-top:2px solid;flex:none}
-.zoomlvl{position:absolute;right:10px;bottom:10px;font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 7px;z-index:4}
-.hint{position:absolute;right:10px;top:10px;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 8px;z-index:4}
+/* ----------------------------------------------------------------------
+   1. COLORS + BASE
+   ---------------------------------------------------------------------- */
 
-/* index */
-.idx{background:var(--lav);padding:16px 20px 30px}
-.idx h3{font-size:15px;font-weight:500;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--lavcard);border-radius:4px;padding:6px 8px;text-align:left;min-height:44px}
-.card:hover{border-color:var(--blue)}
-.sw{width:30px;height:24px;border-radius:2px;flex:none;display:flex;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.sw i{flex:1}
-.card b{font-weight:400;font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card small{color:var(--muted);font-size:11px}
-
-/* schema */
-.schema{padding:12px}
-.schema svg{display:block;width:100%;min-width:880px;height:auto}
-.schema .box{cursor:pointer}
-.schema .box:hover rect.frame{stroke:var(--blue)}
-
-/* table */
-.tablebox{height:270px;display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--bg)}
-.ttabs{display:flex;align-items:center;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
-.ttabs button{border:0;background:none;padding:9px 10px 7px;border-bottom:2px solid transparent;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap;min-height:40px}
-.ttabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
-.ttabs svg{width:14px;height:14px}
-.tnote{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:10px}
-.tscroll{flex:1;overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:12.5px}
-th{position:sticky;top:0;background:light-dark(#e9ecf1,#242830);text-align:left;font-weight:500;padding:6px 10px;white-space:nowrap;cursor:pointer;user-select:none;z-index:1}
-th.num,td.num{text-align:right}
-td{padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:var(--chrome)}
-tbody tr.sel{background:var(--bluebg)}
-td .sw{width:34px;height:12px}
-.pager{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:4px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
-.pager select{border:1px solid var(--line2);border-radius:4px;background:var(--bg);padding:2px 4px}
-.pager button{border:0;background:none;width:32px;height:28px;border-radius:4px}
-.pager button:hover{background:var(--chrome)}
-.pager button:disabled{opacity:.35;cursor:default}
-
-/* inspector */
-.side{overflow:auto;background:var(--bg)}
-.side details{border-bottom:1px solid var(--line)}
-.side summary{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:500;cursor:pointer;list-style:none;min-height:44px}
-.side summary::-webkit-details-marker{display:none}
-.side summary svg{width:17px;height:17px;color:var(--muted)}
-.side summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
-.side details[open] summary::after{transform:rotate(45deg)}
-.pane{padding:2px 14px 16px}
-.empty{color:var(--muted);font-size:13px}
-.favs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:12px;padding:2px 9px;font-size:12px;background:var(--bg);white-space:nowrap}
-button.chip{min-height:30px}
-button.chip:hover{border-color:var(--blue);color:var(--blue)}
-.entity{border:1px solid var(--mintb);border-radius:4px;overflow:hidden}
-.entity .hd{background:var(--mint);padding:8px 10px;border-bottom:1px solid var(--mintb)}
-.entity .hd small{display:block;font-size:10.5px;color:var(--muted)}
-.entity .hd h2{margin:0;font-size:19px;line-height:1.2;font-weight:500}
-.entity .chips{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 0}
-.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:10px 10px 0;border-radius:3px;overflow:hidden;height:46px}
-.pal div{display:flex;align-items:flex-end;padding:3px 5px;font-size:10px;font-family:"Roboto Mono",monospace}
-.shot{margin:10px 10px 0}
-.shot img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:3px;background:var(--chrome)}
-.shot figcaption{font-size:11px;color:var(--muted);margin-top:3px}
-.shot a,.ov .src{color:var(--blue)}
-.ov .src{font-size:11.5px;white-space:nowrap}
-.card img{width:30px;height:30px;object-fit:cover;border-radius:2px;flex:none;background:var(--chrome)}
-.palnote{font-size:11.5px;color:var(--muted);padding:4px 10px 0}
-.kv{display:grid;grid-template-columns:86px minmax(0,1fr);font-size:12.5px;margin:10px 0 0}
-.kv dt,.kv dd{margin:0;padding:6px 10px;border-top:1px solid var(--line)}
-.kv dt{color:var(--muted);background:var(--chrome)}
-.ov{font-size:13px;padding:10px 10px 0;margin:0}
-.gap{margin:10px 10px 0;padding:8px 10px;background:var(--cat);border-radius:4px;font-size:12.5px}
-.gap b{font-size:15px}
-.conn h4{font-size:12px;font-weight:500;color:var(--muted);margin:14px 0 6px}
-.conn ol{list-style:none;margin:0;padding:0}
-.conn li button{width:100%;display:flex;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 2px;text-align:left;min-height:36px;font-size:13px}
-.conn li button:hover{color:var(--blue)}
-.conn li button .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{margin-left:auto;font-size:10.5px;border-radius:9px;padding:1px 7px;white-space:nowrap}
-.tag.both{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.tag.new{background:color-mix(in srgb,var(--mag) 16%,transparent);color:var(--mag)}
-.wiki{display:inline-block;margin:12px 10px 10px;color:var(--blue);font-size:13px}
-.checks{display:grid;gap:2px}
-.checks label{display:flex;align-items:center;gap:8px;font-size:13px;min-height:32px;cursor:pointer}
-.checks label small{margin-left:auto;color:var(--muted);font-family:"Roboto Mono",monospace;font-size:11.5px}
-.checks input{width:16px;height:16px;accent-color:var(--blue)}
-.minor{display:flex;gap:10px;margin:6px 0 12px}
-.minor button{border:0;background:none;color:var(--blue);padding:4px 0;font-size:12px}
-.seg{display:flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden;margin:4px 0 12px}
-.seg button{flex:1;border:0;background:var(--bg);padding:7px 4px;font-size:12.5px;min-height:36px}
-.seg button+button{border-left:1px solid var(--line2)}
-.seg button[aria-pressed=true]{background:var(--bluebg);color:var(--blue);font-weight:500}
-.sub{font-size:12px;color:var(--muted);margin:10px 0 4px}
-.stat{margin:0 0 14px}
-.stat p{margin:0 0 4px;font-size:12.5px}
-.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 46px;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
-.bar>div{height:9px;background:var(--chrome);border-radius:2px;overflow:hidden}
-.bar>div i{display:block;height:100%;background:var(--blue)}
-.bar.base>div i{background:var(--line2)}
-.bar span:last-child{text-align:right;font-family:"Roboto Mono",monospace;color:var(--ink)}
-.about p{font-size:13px;margin:0 0 10px}
-.about a{color:var(--blue)}
-
-@media(max-width:900px){
-  body{height:auto;display:block}
-  .app{display:block}
-  .work{border-right:0}
-  .stage{height:62vh;min-height:380px;flex:none}
-  .side{border-top:1px solid var(--line)}
-  .ptitle,.dataset{display:none}
+/* All colors live here as variables, so they're easy to change in one place.
+   light-dark(A, B) = use A in light mode and B in dark mode (follows the computer's setting).
+     --bg page background, --chrome toolbar grey, --stage canvas background,
+     --line / --line2 borders (light / stronger), --ink text, --muted grey text,
+     --blue the one accent color (+ --bluebg its light background),
+     --mint / --mintb mint header + its border, --cat yellow note boxes,
+     --lav / --lavcard index background + cards, --mag pink ("only the model"), --ok green ("also wiki-linked") */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff,#15171a);
+  --chrome: light-dark(#f4f5f7,#1c1f23);
+  --stage: light-dark(#fbfbfc,#17191c);
+  --line: light-dark(#dfe2e7,#2f343b);
+  --line2: light-dark(#c9ced6,#3c424a);
+  --ink: light-dark(#272b31,#e7e9ec);
+  --muted: light-dark(#6a717c,#9aa2ad);
+  --blue: light-dark(#1a6fd6,#6aa6ff);
+  --bluebg: light-dark(#e8f1fd,#1b2a40);
+  --mint: light-dark(#d6f5ea,#173a30);
+  --mintb: light-dark(#45b98f,#3fa07d);
+  --cat: light-dark(#fde8ad,#3d3418);
+  --lav: light-dark(#f8f2f9,#1e1a21);
+  --lavcard: light-dark(#ffffff,#26222a);
+  --mag: light-dark(#c2338a,#ff6fc0);
+  --ok: light-dark(#1f9d55,#4fd18a);
 }
-@media(max-width:600px){
-  .top{gap:10px;padding:8px 10px}
-  .status{display:none}
-  .search{margin-left:0;width:100%;order:9;margin-top:4px}
-  .tablebox{height:340px}
-  .legend .rows{grid-template-columns:minmax(0,1fr)}
-  .hint{display:none}
+
+/* if the viewer forces light or dark mode, follow that instead of the computer setting */
+:root[data-theme=light] {
+  color-scheme: light;
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+:root[data-theme=dark] {
+  color-scheme: dark;
+}
+
+/* border-box: padding is included in an element's width (much easier sizing).
+   min-width:0 stops long text from stretching flex / grid boxes wider than the screen. */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+/* the page is a column: header, tabs, then the app fills the rest of the screen */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 Roboto,system-ui,sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+/* form controls use the page font instead of the browser's default */
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* blue outline when you move around with the keyboard (Tab key) */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* monospace font for numbers (so digits line up in columns) */
+.mono {
+  font-family: "Roboto Mono",ui-monospace,monospace;
+}
+
+
+/* ----------------------------------------------------------------------
+   2. HEADER + TABS
+   ---------------------------------------------------------------------- */
+
+/* the white header bar across the top */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  z-index: 3;
+}
+
+/* logo + "Aesthetic Anatomy / EXPLORATIONS" */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.brand b {
+  display: block;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: -.2px;
+  color: var(--blue);
+}
+
+.brand small {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 3.2px;
+  color: var(--blue);
+  margin-top: 3px;
+}
+
+/* page title in the middle of the header */
+.ptitle {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* empty spacer that pushes everything after it to the right */
+.grow {
+  flex: 1;
+}
+
+/* "Aesthetics Wiki" label next to the round buttons */
+.dataset {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* the round blue buttons (home, random, about) */
+.rnd {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.rnd svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* tab strip: Schema / Exploration / Timeline / Index A–Z */
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  overflow-x: auto;
+}
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 9px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+/* the open tab is blue and underlined */
+.tabs a[aria-current=page] {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.tabs a svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* "Model output loaded…" on the right of the tab strip, with a green tick */
+.status {
+  margin-left: auto;
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.status i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ok);
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  font-style: normal;
+  font-size: 10px;
+}
+
+
+/* ----------------------------------------------------------------------
+   3. MAIN LAYOUT + TOOLBAR + SEARCH
+   ---------------------------------------------------------------------- */
+
+/* two columns: the work area (takes the space left over) + the 340px inspector */
+.app {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 340px;
+  min-height: 0;
+}
+
+/* left column, stacked: toolbar, canvas, table */
+.work {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+
+/* grey toolbar above the canvas */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+/* square toolbar buttons (zoom, fit, toggles) */
+.tb {
+  width: 34px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.tb:hover {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+/* toggle buttons that are switched on are blue */
+.tb[aria-pressed=true] {
+  color: var(--blue);
+  background: var(--bluebg);
+}
+
+.tb svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* thin divider line between groups of toolbar buttons */
+.sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line2);
+  margin: 0 6px;
+}
+
+/* search box, pushed to the right end of the toolbar */
+.search {
+  position: relative;
+  margin-left: auto;
+  width: min(260px,100%);
+}
+
+/* 16px text on phones stops iPhones from zooming in when you tap the box */
+.search input {
+  width: 100%;
+  height: 30px;
+  border: 1px solid var(--line2);
+  border-radius: 15px;
+  padding: 0 12px 0 30px;
+  background: var(--bg);
+  font-size: 16px;
+}
+
+@media (min-width:601px) {
+  .search input {
+    font-size: 13px;
+  }
+}
+
+/* magnifying glass icon sitting inside the box */
+.search svg {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+/* the search results dropdown */
+.drop {
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: 34px;
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.12);
+  z-index: 20;
+  max-height: 300px;
+  overflow: auto;
+}
+
+.drop button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  min-height: 40px;
+}
+
+/* highlighted result (mouse or arrow keys) */
+.drop button:hover, .drop button.on {
+  background: var(--bluebg);
+}
+
+
+/* ----------------------------------------------------------------------
+   4. CANVAS AREA (map + timeline live here)
+   ---------------------------------------------------------------------- */
+
+/* the box that holds the canvas + the Schema / Index views (only one shows at a time) */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 340px;
+  background: var(--stage);
+  overflow: hidden;
+}
+
+/* the canvas fills the stage; touch-action:none lets the code handle drag + pinch itself */
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+/* closed hand while dragging */
+.stage canvas.drag {
+  cursor: grabbing;
+}
+
+/* Schema / Index views sit on top of the stage and scroll on their own */
+.view {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+/* hover tooltip on the map (pointer-events:none so it never blocks the mouse) */
+.tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.12);
+  display: none;
+  max-width: 240px;
+  z-index: 5;
+}
+
+.tip b {
+  display: block;
+  font-size: 13px;
+}
+
+/* legend box in the bottom-left corner (a <details>, so it can fold up) */
+.legend {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: color-mix(in srgb,var(--bg) 92%,transparent);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  max-width: min(320px,calc(100% - 20px));
+  z-index: 4;
+}
+
+.legend summary {
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+
+/* legend items in 2 columns */
+.legend .rows {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 3px 12px;
+  margin-top: 6px;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* little color circle (legend, chips, filters) */
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* little line sample in the legend (wiki link / model-only link) */
+.ln {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid;
+  flex: none;
+}
+
+/* zoom % in the bottom-right corner */
+.zoomlvl {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 7px;
+  z-index: 4;
+}
+
+/* "Drag to pan · scroll to zoom" hint in the top-right corner */
+.hint {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  z-index: 4;
+}
+
+
+/* ----------------------------------------------------------------------
+   5. INDEX A–Z VIEW
+   ---------------------------------------------------------------------- */
+
+/* lavender background, like the aesthetics list in the mockup */
+.idx {
+  background: var(--lav);
+  padding: 16px 20px 30px;
+}
+
+/* letter headings (A, B, C…) */
+.idx h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 18px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* as many 190px+ columns of cards as fit the width */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(190px,1fr));
+  gap: 8px;
+}
+
+/* one card per aesthetic: thumbnail + palette + name + era */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--lavcard);
+  border-radius: 4px;
+  padding: 6px 8px;
+  text-align: left;
+  min-height: 44px;
+}
+
+.card:hover {
+  border-color: var(--blue);
+}
+
+/* small 3-color palette swatch */
+.sw {
+  width: 30px;
+  height: 24px;
+  border-radius: 2px;
+  flex: none;
+  display: flex;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+}
+
+/* each color takes an equal share */
+.sw i {
+  flex: 1;
+}
+
+/* long names get cut off with "…" */
+.card b {
+  font-weight: 400;
+  font-size: 13px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* ----------------------------------------------------------------------
+   6. SCHEMA VIEW
+   ---------------------------------------------------------------------- */
+
+.schema {
+  padding: 12px;
+}
+
+/* the diagram keeps a minimum width, so small screens scroll sideways instead of squashing it */
+.schema svg {
+  display: block;
+  width: 100%;
+  min-width: 880px;
+  height: auto;
+}
+
+/* cluster boxes are clickable; the border turns blue on hover */
+.schema .box {
+  cursor: pointer;
+}
+
+.schema .box:hover rect.frame {
+  stroke: var(--blue);
+}
+
+
+/* ----------------------------------------------------------------------
+   7. BOTTOM DATA TABLE
+   ---------------------------------------------------------------------- */
+
+/* fixed-height table area under the canvas */
+.tablebox {
+  height: 270px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* table tabs: Aesthetics / Connections / Clusters */
+.ttabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.ttabs button {
+  border: 0;
+  background: none;
+  padding: 9px 10px 7px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+  min-height: 40px;
+}
+
+/* the open table tab is blue and underlined */
+.ttabs button[aria-selected=true] {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.ttabs svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* small note on the right ("filtered", "for Seapunk"…) */
+.tnote {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-left: 10px;
+}
+
+/* only the table scrolls, the tabs + pager stay put */
+.tscroll {
+  flex: 1;
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12.5px;
+}
+
+/* sticky header row: stays at the top while the table scrolls; click to sort */
+th {
+  position: sticky;
+  top: 0;
+  background: light-dark(#e9ecf1,#242830);
+  text-align: left;
+  font-weight: 500;
+  padding: 6px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  z-index: 1;
+}
+
+/* numbers line up on the right */
+th.num, td.num {
+  text-align: right;
+}
+
+/* long cell text gets cut off with "…" */
+td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: var(--chrome);
+}
+
+/* the selected aesthetic's row is highlighted */
+tbody tr.sel {
+  background: var(--bluebg);
+}
+
+td .sw {
+  width: 34px;
+  height: 12px;
+}
+
+/* rows per page + previous / next under the table */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+.pager select {
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  background: var(--bg);
+  padding: 2px 4px;
+}
+
+.pager button {
+  border: 0;
+  background: none;
+  width: 32px;
+  height: 28px;
+  border-radius: 4px;
+}
+
+.pager button:hover {
+  background: var(--chrome);
+}
+
+/* faded when there's no previous / next page */
+.pager button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+
+/* ----------------------------------------------------------------------
+   8. RIGHT-HAND INSPECTOR
+   ---------------------------------------------------------------------- */
+
+/* the inspector scrolls on its own */
+.side {
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* each section (Details, Filters…) is a <details> that opens and closes */
+.side details {
+  border-bottom: 1px solid var(--line);
+}
+
+/* section heading row */
+.side summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+
+/* hide the browser's default triangle (Safari)… */
+.side summary::-webkit-details-marker {
+  display: none;
+}
+
+.side summary svg {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+
+/* …and draw our own chevron on the right, which turns when the section opens */
+.side summary::after {
+  content: "";
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+
+.side details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+/* padding inside an open section */
+.pane {
+  padding: 2px 14px 16px;
+}
+
+/* grey "nothing here" text */
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* the row of favourite buttons / A–Z letter buttons */
+.favs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* rounded pill (era, decade, cluster, favourites) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  padding: 2px 9px;
+  font-size: 12px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+button.chip {
+  min-height: 30px;
+}
+
+button.chip:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+/* Details card: mint header with the name (like a record in a database tool) */
+.entity {
+  border: 1px solid var(--mintb);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.entity .hd {
+  background: var(--mint);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--mintb);
+}
+
+.entity .hd small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.entity .hd h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.entity .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 10px 0;
+}
+
+/* the 3 big palette blocks, with the hex code in each */
+.pal {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 0;
+  margin: 10px 10px 0;
+  border-radius: 3px;
+  overflow: hidden;
+  height: 46px;
+}
+
+.pal div {
+  display: flex;
+  align-items: flex-end;
+  padding: 3px 5px;
+  font-size: 10px;
+  font-family: "Roboto Mono",monospace;
+}
+
+/* the wiki image, with its credit line underneath */
+.shot {
+  margin: 10px 10px 0;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--chrome);
+}
+
+.shot figcaption {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.shot a, .ov .src {
+  color: var(--blue);
+}
+
+.ov .src {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* small wiki thumbnail on index cards */
+.card img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex: none;
+  background: var(--chrome);
+}
+
+/* where the palette came from (wiki tags / live wiki / model guess) */
+.palnote {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 4px 10px 0;
+}
+
+/* Motifs / Colors / Values as a 2-column list (label | text) */
+.kv {
+  display: grid;
+  grid-template-columns: 86px minmax(0,1fr);
+  font-size: 12.5px;
+  margin: 10px 0 0;
+}
+
+.kv dt, .kv dd {
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.kv dt {
+  color: var(--muted);
+  background: var(--chrome);
+}
+
+/* the intro / overview paragraph */
+.ov {
+  font-size: 13px;
+  padding: 10px 10px 0;
+  margin: 0;
+}
+
+/* yellow box: real decade vs the decade the model guessed */
+.gap {
+  margin: 10px 10px 0;
+  padding: 8px 10px;
+  background: var(--cat);
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.gap b {
+  font-size: 15px;
+}
+
+/* "Closest by description" + "Wiki links" lists */
+.conn h4 {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+
+.conn ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.conn li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 6px 2px;
+  text-align: left;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.conn li button:hover {
+  color: var(--blue);
+}
+
+.conn li button .nm {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "also wiki-linked" (green) / "only the model" (pink) labels */
+.tag {
+  margin-left: auto;
+  font-size: 10.5px;
+  border-radius: 9px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.tag.both {
+  background: color-mix(in srgb,var(--ok) 18%,transparent);
+  color: var(--ok);
+}
+
+.tag.new {
+  background: color-mix(in srgb,var(--mag) 16%,transparent);
+  color: var(--mag);
+}
+
+/* "Open on the Aesthetics Wiki" link */
+.wiki {
+  display: inline-block;
+  margin: 12px 10px 10px;
+  color: var(--blue);
+  font-size: 13px;
+}
+
+/* Filters + Style checkboxes, with counts on the right */
+.checks {
+  display: grid;
+  gap: 2px;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.checks label small {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: "Roboto Mono",monospace;
+  font-size: 11.5px;
+}
+
+.checks input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+}
+
+/* "all / none" text buttons under each filter list */
+.minor {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+
+.minor button {
+  border: 0;
+  background: none;
+  color: var(--blue);
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+/* segmented switch: Cluster | Era | Palette */
+.seg {
+  display: flex;
+  border: 1px solid var(--line2);
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 4px 0 12px;
+}
+
+.seg button {
+  flex: 1;
+  border: 0;
+  background: var(--bg);
+  padding: 7px 4px;
+  font-size: 12.5px;
+  min-height: 36px;
+}
+
+.seg button+button {
+  border-left: 1px solid var(--line2);
+}
+
+.seg button[aria-pressed=true] {
+  background: var(--bluebg);
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* small grey sub-headings inside a section */
+.sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+
+/* Analysis bars: label | bar | number (model blue, baseline grey) */
+.stat {
+  margin: 0 0 14px;
+}
+
+.stat p {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 64px minmax(0,1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.bar>div {
+  height: 9px;
+  background: var(--chrome);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar>div i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+
+.bar.base>div i {
+  background: var(--line2);
+}
+
+.bar span:last-child {
+  text-align: right;
+  font-family: "Roboto Mono",monospace;
+  color: var(--ink);
+}
+
+/* About section text */
+.about p {
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+.about a {
+  color: var(--blue);
+}
+
+
+/* ----------------------------------------------------------------------
+   9. SMALLER SCREENS
+   ---------------------------------------------------------------------- */
+
+/* tablet / narrow window: the inspector moves under the work area, and the page scrolls normally */
+@media (max-width:900px) {
+  body {
+    height: auto;
+    display: block;
+  }
+  .app {
+    display: block;
+  }
+  .work {
+    border-right: 0;
+  }
+  .stage {
+    height: 62vh;
+    min-height: 380px;
+    flex: none;
+  }
+  .side {
+    border-top: 1px solid var(--line);
+  }
+  .ptitle, .dataset {
+    display: none;
+  }
+}
+
+/* phone: search box gets its own row, hide the status + hint, legend in 1 column */
+@media (max-width:600px) {
+  .top {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .status {
+    display: none;
+  }
+  .search {
+    margin-left: 0;
+    width: 100%;
+    order: 9;
+    margin-top: 4px;
+  }
+  .tablebox {
+    height: 340px;
+  }
+  .legend .rows {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .hint {
+    display: none;
+  }
+}
+
+/* if the computer is set to reduce motion, turn off the little animations */
+@media (prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+  }
+}
