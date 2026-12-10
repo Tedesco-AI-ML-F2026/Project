@@ -1,0 +1,6 @@
+target,model,test_rgb_error
+9 numbers,average palette,70.6
+9 numbers,LinearRegression scaled,70.2
+9 numbers,LinearRegression not scaled,70.2
+average color (3),average of averages,44.7
+average color (3),LinearRegression,43.8

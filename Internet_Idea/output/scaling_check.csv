@@ -1,0 +1,11 @@
+features,model,lr,epochs,train_years,test_years
+scaled,LinearRegression,,,14.5,20.7
+scaled,network,0.001,100,6.2,21.1
+scaled,network,0.001,300,1.9,21.5
+scaled,network,0.01,100,0.7,21.7
+scaled,network,0.01,300,0.0,21.8
+not scaled,LinearRegression,,,14.5,20.7
+not scaled,network,0.001,100,20.9,24.3
+not scaled,network,0.001,300,12.1,20.4
+not scaled,network,0.01,100,6.6,20.4
+not scaled,network,0.01,300,0.9,21.4

@@ -1,0 +1,7 @@
+features,model,train_accuracy,accuracy,within_one_decade,years
+svd scaled,LogisticRegression,0.992,0.348,0.689,26.1
+tfidf,RandomForest,1.0,0.326,0.6,29.9
+svd not scaled,LogisticRegression,0.505,0.304,0.578,31.3
+tfidf,LogisticRegression,0.71,0.304,0.578,31.4
+tfidf,SVC (linear),0.872,0.296,0.57,31.9
+tfidf,MultinomialNB,0.462,0.259,0.511,34.8
